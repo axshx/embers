@@ -8,6 +8,21 @@ use serde::Deserialize;
 #[derive(Deserialize)]
 pub struct Config {
     pub alerts: Vec<Alert>,
+    pub agent: AgentConfig,
+}
+
+#[derive(Deserialize)]
+pub struct AgentConfig {
+    pub api_key: String,
+    pub base_url: String,
+    pub model: String,
+    #[serde(default = "default_max_turns")]
+    pub max_turns: usize,
+}
+
+// for serde default above
+fn default_max_turns() -> usize {
+    20
 }
 
 pub fn load_config() -> (Config, Vec<Alert>) {
