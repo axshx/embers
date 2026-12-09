@@ -2040,6 +2040,7 @@ version = "0.1.0"
 dependencies = [
  "bollard",
  "futures-util",
+ "reqwest 0.13.5",
  "rig",
  "schemars 1.2.3",
  "serde",

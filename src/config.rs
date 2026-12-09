@@ -2,6 +2,7 @@
 // to create a vec of tracked alerts (to hold alert state)
 
 use crate::alerts::Alert;
+use crate::sinks::send::Sink;
 use serde::Deserialize;
 
 // currently only alerts, will have more
@@ -9,6 +10,8 @@ use serde::Deserialize;
 pub struct Config {
     pub alerts: Vec<Alert>,
     pub agent: AgentConfig,
+    #[serde(default)]
+    pub sinks: Vec<Sink>,
 }
 
 #[derive(Deserialize)]
@@ -27,7 +30,7 @@ fn default_max_turns() -> usize {
 
 pub fn load_config() -> (Config, Vec<Alert>) {
     let config_text = std::fs::read_to_string("config.toml").expect("can't read config.toml");
-    let config: Config = toml::from_str(&config_text).expect("bad config.toml");
+    let config: Config = toml::from_str(&config_text).unwrap_or_else(|e| panic!("bad config.toml: {e}"));
     let alert_states: Vec<Alert> = config.alerts.clone(); // clone to preserve user config
     (config, alert_states)
 }

@@ -1,11 +1,48 @@
-# thresholds, set any of them (all optional):
-#   above / below         raw value: bytes for memory/disk, 0-100 for cpu
-#   above_pct / below_pct percent of the matching .total, only works on .used metrics
-#                         (e.g. system.memory.used, system.disk.sda1.used), does nothing on cpu
-#   above_gib / below_gib for byte metrics, in GiB (1024^3 bytes)
-# cooldown_secs: minimum time between reports for this alert
+# copy to config.toml and fill in
+
+[agent]
+api_key = "sk-..."
+# any openai-compatible endpoint, the model needs tool calling
+base_url = "https://openrouter.ai/api/v1"
+model = "deepseek/deepseek-chat"
+max_turns = 20 # optional, defaults to 20
+
+# alerts: fire when a metric crosses a threshold
+#   metric         metric name, see below
+#   above / below  threshold, set one or both
+#   cooldown_secs  minimum time between reports for this alert
+#
+# metrics:
+#   system.memory.used_pct / used_gib / total_gib
+#   system.swap.used_pct / used_gib / total_gib      (only if swap exists)
+#   system.cpu.global.used_pct, system.cpu.core0.used_pct, ...
+#   system.disk.<disk>.used_pct / used_gib / available_gib / total_gib
+#   docker.<container>.memory.used_pct / used_gib / total_gib
+#   docker.<container>.cpu.used_pct
+# _pct metrics are 0-100
 
 [[alerts]]
-metric = "system.memory.used"
-above_pct = 80
+metric = "system.memory.used_pct"
+above = 90
 cooldown_secs = 1800
+
+[[alerts]]
+metric = "system.disk.sda1.used_pct"
+above = 90
+cooldown_secs = 3600
+
+# sinks: where reports get sent, all optional
+# without any, reports are only printed
+
+[[sinks]]
+type = "discord"
+url = "https://discord.com/api/webhooks/..."
+
+[[sinks]]
+type = "slack"
+url = "https://hooks.slack.com/services/..."
+
+[[sinks]]
+type = "telegram"
+bot_token = "123456:ABC..."
+chat_id = "-100123456789"

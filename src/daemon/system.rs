@@ -4,7 +4,6 @@ use sysinfo::{Disks, System};
 // sysinfo returns measurements in bytes
 // naming keys: system.<component>.<instance>.<measure>
 // TODO: Implement more sysinfo metric collections
-// once the data pipeline is wired
 const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
 pub fn collect_system_metrics(sys: &mut System) -> HashMap<String, f64> {
     let mut system_metrics: HashMap<String, f64> = HashMap::new();
@@ -34,9 +33,9 @@ pub fn collect_system_metrics(sys: &mut System) -> HashMap<String, f64> {
     if let Ok(disks) = Disks::new_with_refreshed_list() {
         for disk in &disks {
             let disk_name = disk.name().to_string_lossy().trim_start_matches("/dev/").to_owned();
-            let space_key = format!("system.disk.{disk_name}.total");
-            let avail_key = format!("system.disk.{disk_name}.available");
-            let used_key = format!("system.disk.{disk_name}.used");
+            let space_key = format!("system.disk.{disk_name}.total_gib");
+            let avail_key = format!("system.disk.{disk_name}.available_gib");
+            let used_key = format!("system.disk.{disk_name}.used_gib");
             let total = disk.total_space() as f64;
             let available = disk.available_space() as f64;
             system_metrics.insert(space_key, total / GIB);
