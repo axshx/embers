@@ -10,8 +10,9 @@ use daemon::system::*;
 
 use sysinfo::System;
 
+use crate::alerts::Alert;
+use crate::daemon::docker::{DOCKER, collect_docker_metrics};
 use crate::triage::report::AlertReport;
-use crate::{alerts::Alert, daemon::docker::collect_docker_metrics};
 
 use alerts::check_alerts;
 use config::Config;
@@ -22,14 +23,10 @@ use triage::agent::{build_agent, run_alert};
 #[tokio::main]
 async fn main() {
     let mut sys = System::new_all().expect("failed to start system polling");
-    let docker = Docker::connect_with_local_defaults().expect("can't create docker client");
 
     let (config, mut alert_states): (Config, Vec<Alert>) = load_config();
     let agent = build_agent(&config);
-    let http = reqwest::Client::builder()
-        .timeout(Duration::from_secs(10))
-        .build()
-        .expect("can't create http client");
+    let http = reqwest::Client::builder().timeout(Duration::from_secs(10)).build().expect("can't create http client");
     if config.sinks.is_empty() {
         eprintln!("no sinks configured, reports will only be printed");
     }
@@ -37,7 +34,7 @@ async fn main() {
     loop {
         tokio::time::sleep(Duration::from_secs(5)).await;
         let mut metrics = collect_system_metrics(&mut sys);
-        metrics.extend(collect_docker_metrics(&docker).await);
+        metrics.extend(collect_docker_metrics(&DOCKER).await);
         println!("{metrics:#?}");
 
         println!("---");

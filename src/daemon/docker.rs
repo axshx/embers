@@ -2,6 +2,10 @@ use bollard::Docker;
 use bollard::query_parameters::{ListContainersOptionsBuilder, StatsOptionsBuilder};
 use futures_util::StreamExt;
 use std::collections::HashMap;
+use std::sync::LazyLock;
+
+pub static DOCKER: LazyLock<Docker> =
+    LazyLock::new(|| Docker::connect_with_local_defaults().expect("can't create docker client"));
 
 // naming keys: docker.<container>.<measure>
 const GIB: f64 = 1024.0 * 1024.0 * 1024.0;

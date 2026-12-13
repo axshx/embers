@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, sync::LazyLock};
 use sysinfo::{Disks, System};
 
 // sysinfo returns measurements in bytes
