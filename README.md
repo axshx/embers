@@ -1,6 +1,6 @@
-<h1>embe<span style="color: #B65D32;">rs</span></h1>
+<h1><img src="assets/title.svg" alt="embers"></h1>
 
-A read-only alert reporter for a single server. Embers polls host and Docker metrics, evaluates threshold alerts, has an LLM agent triage what fired (using read-only tools), and sends a structured report to your sinks. Each alert fires once and (WIP) sends a short notice when it resolves). 
+A read-only alert reporter for a single server. Embers polls host and Docker metrics, evaluates threshold alerts, has an LLM agent triage what fired (using read-only tools), and sends a structured report to your sinks. Each alert fires once and (WIP) sends a short notice when it resolves. 
 
 ## Sinks
 
@@ -11,7 +11,7 @@ A read-only alert reporter for a single server. Embers polls host and Docker met
 
 Copy `config.example.toml` to `config.toml` in the repo root and fill it in. Secrets live only in config.toml, which is gitignored.
 
-### Run
+## Run
 
 `cargo run .`
 

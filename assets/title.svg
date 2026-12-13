@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60">
+  <style>
+    text { font: bold 48px sans-serif; fill: #848d97; }
+    .rs { fill: #B65D32; }
+  </style>
+  <text x="0" y="46">embe<tspan class="rs">rs</tspan></text>
+</svg>
