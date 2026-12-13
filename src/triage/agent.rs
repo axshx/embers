@@ -1,6 +1,9 @@
+use std::time::Duration;
+
 use rig::providers::openai::OpenAIConfig;
 use rig::run::output::OutputMode;
 use rig::{Agent, AgentBuilder, serde_json};
+use tokio::time::timeout;
 
 use crate::config::Config;
 use crate::triage::report::{AlertReport, fallback_report};
@@ -29,11 +32,15 @@ pub fn build_agent(config: &Config) -> Agent {
 
 pub async fn run_alert(agent: &Agent, alerts: &[String]) -> AlertReport {
     let prompt = format!("ALERTS:\n{}", alerts.join("\n"));
-    let response = match agent.prompt(prompt).await {
-        Ok(response) => response,
-        Err(e) => {
+    let response = match timeout(Duration::from_secs(300), agent.prompt(prompt)).await {
+        Ok(Ok(response)) => response,
+        Ok(Err(e)) => {
             eprintln!("alert triage failed: {e}");
             return fallback_report(alerts, "The triage agent failed. Raw alert data below.");
+        }
+        Err(_) => {
+            eprintln!("alert triage timed out");
+            return fallback_report(alerts, "The triage agent timed out. Raw alert data below.");
         }
     };
 
