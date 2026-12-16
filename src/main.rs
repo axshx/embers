@@ -22,7 +22,8 @@ use triage::agent::{build_agent, run_alert};
 
 #[tokio::main]
 async fn main() {
-    let mut sys = System::new_all().expect("failed to start system polling");
+    let mut sys = System::new().expect("failed to start system polling");
+    sys.refresh_cpu_usage(); // usage is measured between two refreshes
 
     let (config, mut alert_states): (Config, Vec<Alert>) = load_config();
     let agent = build_agent(&config);

@@ -7,7 +7,8 @@ use sysinfo::{Disks, System};
 const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
 pub fn collect_system_metrics(sys: &mut System) -> HashMap<String, f64> {
     let mut system_metrics: HashMap<String, f64> = HashMap::new();
-    sys.refresh_all();
+    sys.refresh_memory();
+    sys.refresh_cpu_usage();
 
     // ram
     system_metrics.insert(String::from("system.memory.total_gib"), sys.total_memory() as f64 / GIB);

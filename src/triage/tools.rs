@@ -4,7 +4,7 @@ use rig::tool::ToolExecutionError;
 use std::path::Path;
 use std::process::Command;
 use std::sync::LazyLock;
-use sysinfo::{ProcessRefreshKind, ThreadKind};
+use sysinfo::ProcessRefreshKind;
 
 use futures_util::stream::TryStreamExt;
 
@@ -38,23 +38,19 @@ pub fn kernel_log(lines: u32) -> Result<String, ToolExecutionError> {
 /// The host's busiest processes, sorted by "cpu" or "memory".
 #[rig::rig_tool]
 pub fn top_processes(sort_by: String, limit: u32) -> Result<String, ToolExecutionError> {
-    let mut sys = match System::new_all() {
+    // exe, cwd, environ etc. need ptrace access, which docker's apparmor profile denies
+    let kind = ProcessRefreshKind::nothing().with_cpu().with_memory().without_tasks();
+    let mut sys = match System::new() {
         Ok(sys) => sys,
         Err(e) => return Err(ToolExecutionError::from_error(e)),
     };
 
     // cpu usage is measured between two refreshes
+    sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, kind);
     std::thread::sleep(sysinfo::MINIMUM_CPU_UPDATE_INTERVAL);
-    sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, ProcessRefreshKind::everything());
+    sys.refresh_processes_specifics(sysinfo::ProcessesToUpdate::All, true, kind);
 
-    let mut procs = Vec::new();
-    for proc in sys.processes().values() {
-        // linux lists every thread as its own process
-        if proc.thread_kind() == Some(ThreadKind::Userland) {
-            continue;
-        }
-        procs.push(proc);
-    }
+    let mut procs: Vec<_> = sys.processes().values().collect();
 
     if sort_by == "memory" {
         procs.sort_by(|a, b| b.memory().cmp(&a.memory()));
