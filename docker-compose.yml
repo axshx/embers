@@ -7,6 +7,10 @@ services:
     pid: host
     # so localhost in config.toml means the host
     network_mode: host
+    security_opt:
+      - apparmor=unconfined
+    cap_add:
+      - SYS_PTRACE
     volumes:
       - /:/host:ro
       - /var/run/docker.sock:/var/run/docker.sock
