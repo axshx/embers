@@ -8,6 +8,7 @@ use tokio::time::timeout;
 use crate::config::Config;
 use crate::triage::report::{AlertReport, fallback_report};
 use crate::triage::tools::{DockerList, DockerLogs, KernelLog, TopProcesses};
+use crate::triage::tools::{top_processes}; // manual call for snapshot
 
 // placeholder prompt
 const PREAMBLE: &str = "You triage server alerts. Use your tools to find the cause, then report.";
@@ -31,7 +32,15 @@ pub fn build_agent(config: &Config) -> Agent {
 }
 
 pub async fn run_alert(agent: &Agent, alerts: &[String]) -> AlertReport {
-    let prompt = format!("ALERTS:\n{}", alerts.join("\n"));
+    let mut prompt = format!("ALERTS:\n{}", alerts.join("\n"));
+    
+    // note: these two calls do two full /proc refreshes (blocking sleeps) in async
+    let top_procs_cpu = top_processes("cpu".to_owned(), 5).unwrap_or_else(|e| format!("Unavailable: {e}"));
+    let top_procs_mem = top_processes("memory".to_owned(), 5).unwrap_or_else(|e| format!("Unavailable: {e}"));
+    
+    let formatted_procs = format!("\n\nPROCESS SNAPSHOTS:\nSorted by CPU usage:\n{}\nSorted by memory usage:\n{}", &top_procs_cpu, &top_procs_mem);
+    prompt.push_str(&formatted_procs);
+
     let response = match timeout(Duration::from_secs(300), agent.prompt(prompt)).await {
         Ok(Ok(response)) => response,
         Ok(Err(e)) => {
