@@ -5,7 +5,6 @@ mod sinks;
 mod triage;
 use std::time::Duration;
 
-use bollard::Docker;
 use daemon::system::*;
 
 use sysinfo::System;
@@ -34,8 +33,8 @@ async fn main() {
 
     loop {
         tokio::time::sleep(Duration::from_secs(5)).await;
-        let mut metrics = collect_system_metrics(&mut sys);
-        metrics.extend(collect_docker_metrics(&DOCKER).await);
+        let mut metrics = collect_docker_metrics(&DOCKER).await;
+        metrics.extend(collect_system_metrics(&mut sys));
         println!("{metrics:#?}");
 
         println!("---");
