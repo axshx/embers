@@ -19,8 +19,9 @@ pub struct Alert {
 
 // checks alerts against config, and mutates alert state:
 // time since, firing
-pub fn check_alerts(alerts: &mut [Alert], metrics: &HashMap<String, f64>) -> Vec<String> {
+pub fn check_alerts(alerts: &mut [Alert], metrics: &HashMap<String, f64>) -> (Vec<String>, Vec<String>) {
     let mut to_report = Vec::new();
+    let mut resolved = Vec::new();
 
     for alert in alerts {
         let Some(&value) = metrics.get(&alert.metric) else { continue };
@@ -38,7 +39,10 @@ pub fn check_alerts(alerts: &mut [Alert], metrics: &HashMap<String, f64>) -> Vec
         }
 
         let Some(reason) = breach else {
-            alert.firing = false;
+            if alert.firing {
+                alert.firing = false;
+                resolved.push(format!("{}: {value:.1} (resolved)", alert.metric));
+            }
             continue;
         };
         if alert.firing {
@@ -57,5 +61,5 @@ pub fn check_alerts(alerts: &mut [Alert], metrics: &HashMap<String, f64>) -> Vec
         }
     }
 
-    to_report
+    (to_report, resolved)
 }

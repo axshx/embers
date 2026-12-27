@@ -17,7 +17,7 @@ use crate::triage::report::AlertReport;
 use alerts::check_alerts;
 use config::Config;
 use config::load_config;
-use sinks::send::send_all;
+use sinks::send::{send_all, send_resolved};
 use triage::agent::{build_agent, run_alert};
 
 #[tokio::main]
@@ -39,7 +39,11 @@ async fn main() {
         println!("{metrics:#?}");
 
         println!("---");
-        let to_report = check_alerts(&mut alert_states, &metrics);
+        let (to_report, resolved) = check_alerts(&mut alert_states, &metrics);
+        if !resolved.is_empty() {
+            println!("resolved: {resolved:#?}");
+            send_resolved(&http, &config.sinks, &resolved).await;
+        }
         if !to_report.is_empty() {
             let report: AlertReport = run_alert(&agent, &to_report).await;
             println!("report: {report:#?}");
